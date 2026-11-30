@@ -280,9 +280,58 @@
       gap: 1.5rem;
     }
 
-    @media (max-width: 480px) {
-      .specialists-grid {
-        grid-template-columns: 1fr;
+    @media (max-width: 640px) {
+      .admin-navbar {
+        padding: 0.85rem 1rem;
+      }
+      .admin-nav-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .admin-nav-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+      .admin-nav-actions #exportCodeBtn {
+        grid-column: 1 / -1;
+        justify-content: center;
+      }
+      .admin-content {
+        margin: 1.25rem auto 3rem;
+        padding: 0 0.85rem;
+      }
+      .toolbar-card {
+        padding: 1rem;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+        width: 100%;
+        padding: 0.35rem;
+        scrollbar-width: none;
+      }
+      .filter-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .search-box {
+        max-width: 100%;
+        width: 100%;
+      }
+      .search-input {
+        font-size: 16px;
+      }
+      .modal-box {
+        margin: 0.5rem;
+        max-height: 95vh;
+      }
+      .modal-header {
+        padding: 1.25rem 1.25rem;
+      }
+      .modal-body {
+        padding: 1.25rem;
       }
     }
 
