@@ -1668,6 +1668,99 @@ document.addEventListener('DOMContentLoaded', () => {
   if (headerBotTrigger) headerBotTrigger.addEventListener('click', openMentalBot);
   if (botCloseBtn) botCloseBtn.addEventListener('click', closeMentalBot);
 
+  // ==========================================
+  // 11b. ხმოვანი ზარი — ElevenLabs „lali" ხმოვანი აგენტი (ბრაუზერში, ნომრის გარეშე)
+  // ==========================================
+  (function initVoiceCall() {
+    const AGENT_ID = 'agent_2101m8p4ctbpeg8r6x3paa1c9000';
+    const SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.38.0/+esm';
+
+    const callBtn = document.getElementById('botVoiceCallBtn');
+    const panel = document.getElementById('voiceCallPanel');
+    const statusEl = document.getElementById('vcStatus');
+    const orb = document.getElementById('vcOrb');
+    const endBtn = document.getElementById('vcEndBtn');
+    if (!callBtn || !panel) return;
+
+    let conversation = null;   // აქტიური საუბარი
+    let connecting = false;    // კავშირის მცდელობა მიმდინარეობს
+
+    function setStatus(txt) { if (statusEl) statusEl.textContent = txt; }
+    function showPanel(show) {
+      panel.classList.toggle('open', show);
+      panel.setAttribute('aria-hidden', show ? 'false' : 'true');
+    }
+    function setActiveUI(active) {
+      callBtn.classList.toggle('calling', active);
+      if (orb) orb.classList.toggle('vc-live', active);
+    }
+    function cleanup(finalMsg) {
+      conversation = null;
+      connecting = false;
+      setActiveUI(false);
+      if (orb) orb.classList.remove('vc-speaking', 'vc-listening', 'vc-live');
+      if (finalMsg) {
+        setStatus(finalMsg);
+        setTimeout(() => showPanel(false), 1500);
+      } else {
+        showPanel(false);
+      }
+    }
+
+    async function startCall() {
+      if (conversation || connecting) return;
+      connecting = true;
+      showPanel(true);
+      setStatus('ვუკავშირდები…');
+      setActiveUI(true);
+      try {
+        const mod = await import(SDK_URL);
+        const Conversation = mod.Conversation;
+        conversation = await Conversation.startSession({
+          agentId: AGENT_ID,
+          onConnect: () => { connecting = false; setStatus('ხაზზეა — ისაუბრეთ'); },
+          onDisconnect: () => { cleanup('ზარი დასრულდა'); },
+          onError: (err) => {
+            console.error('Voice call error:', err);
+            setStatus('ტექნიკური ხარვეზი — სცადეთ ხელახლა');
+            setTimeout(() => cleanup(), 2500);
+          },
+          onModeChange: (m) => {
+            const mode = m && m.mode;
+            if (orb) {
+              orb.classList.toggle('vc-speaking', mode === 'speaking');
+              orb.classList.toggle('vc-listening', mode === 'listening');
+            }
+            if (mode === 'speaking') setStatus('ასისტენტი საუბრობს…');
+            else if (mode === 'listening') setStatus('გისმენთ…');
+          }
+        });
+      } catch (err) {
+        console.error('Voice call start failed:', err);
+        conversation = null;
+        const text = String((err && (err.message || err.name)) || err);
+        const micIssue = /NotAllowed|permission|denied|microphone|Permission/i.test(text);
+        setStatus(micIssue
+          ? 'მიკროფონზე წვდომა საჭიროა — დართეთ ნება და სცადეთ ხელახლა'
+          : 'ვერ დავუკავშირდი — სცადეთ ხელახლა');
+        setTimeout(() => cleanup(), 3500);
+      }
+    }
+
+    async function endCall() {
+      if (conversation) {
+        try { await conversation.endSession(); } catch (e) {}
+      }
+      cleanup('ზარი დასრულდა');
+    }
+
+    callBtn.addEventListener('click', () => {
+      if (conversation || connecting) endCall();
+      else startCall();
+    });
+    if (endBtn) endBtn.addEventListener('click', endCall);
+  })();
+
   if (botResetBtn) {
     botResetBtn.addEventListener('click', () => {
       botMessages.innerHTML = `
