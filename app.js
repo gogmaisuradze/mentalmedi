@@ -1701,7 +1701,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (orb) orb.classList.remove('vc-speaking', 'vc-listening', 'vc-live');
       if (finalMsg) {
         setStatus(finalMsg);
-        setTimeout(() => showPanel(false), 1500);
+        setTimeout(() => {
+          showPanel(false);
+          const inp = document.getElementById('botInputText');
+          if (inp) inp.focus();
+        }, 1200);
       } else {
         showPanel(false);
       }
