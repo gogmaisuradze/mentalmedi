@@ -1674,6 +1674,8 @@ document.addEventListener('DOMContentLoaded', () => {
   (function initVoiceCall() {
     const AGENT_ID = 'agent_2101m8p4ctbpeg8r6x3paa1c9000';
     const SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.38.0/+esm';
+    const IVR_AUDIO_URL = 'audio/v4_standard_ring_nina.mp3';
+    const EVENTS_WEBHOOK = 'https://meticulous-oyster.pikapod.net/webhook/mentalmedi-website-events';
 
     const callBtn = document.getElementById('botVoiceCallBtn');
     const panel = document.getElementById('voiceCallPanel');
@@ -1684,6 +1686,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let conversation = null;   // აქტიური საუბარი
     let connecting = false;    // კავშირის მცდელობა მიმდინარეობს
+    let ivrAudio = null;       // ზარის ტონისა და IVR დისკლეიმერის აუდიო
+    let callStartTime = null;
 
     function setStatus(txt) { if (statusEl) statusEl.textContent = txt; }
     function showPanel(show) {
@@ -1694,7 +1698,33 @@ document.addEventListener('DOMContentLoaded', () => {
       callBtn.classList.toggle('calling', active);
       if (orb) orb.classList.toggle('vc-live', active);
     }
+    function stopIvr() {
+      if (ivrAudio) {
+        try {
+          ivrAudio.pause();
+          ivrAudio.currentTime = 0;
+        } catch (e) {}
+        ivrAudio = null;
+      }
+    }
     function cleanup(finalMsg) {
+      stopIvr();
+      if (callStartTime) {
+        const durationSec = Math.round((Date.now() - callStartTime) / 1000);
+        callStartTime = null;
+        if (durationSec >= 1) {
+          fetch(EVENTS_WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: 'voice_call_end',
+              duration: durationSec,
+              agentId: AGENT_ID,
+              timestamp: new Date().toISOString()
+            })
+          }).catch(() => {});
+        }
+      }
       conversation = null;
       connecting = false;
       setActiveUI(false);
@@ -1715,43 +1745,85 @@ document.addEventListener('DOMContentLoaded', () => {
       if (conversation || connecting) return;
       connecting = true;
       showPanel(true);
-      setStatus('ვუკავშირდები…');
       setActiveUI(true);
-      try {
-        const mod = await import(SDK_URL);
-        const Conversation = mod.Conversation;
-        conversation = await Conversation.startSession({
-          agentId: AGENT_ID,
-          onConnect: () => { connecting = false; setStatus('ხაზზეა — ისაუბრეთ'); },
-          onDisconnect: () => { cleanup('ზარი დასრულდა'); },
-          onError: (err) => {
-            console.error('Voice call error:', err);
-            setStatus('ტექნიკური ხარვეზი — სცადეთ ხელახლა');
-            setTimeout(() => cleanup(), 2500);
-          },
-          onModeChange: (m) => {
-            const mode = m && m.mode;
-            if (orb) {
-              orb.classList.toggle('vc-speaking', mode === 'speaking');
-              orb.classList.toggle('vc-listening', mode === 'listening');
+      setStatus('ზარი გადის…');
+
+      // 1. ვუშვებთ სატელეფონო ზარსა და IVR დისკლეიმერს
+      let agentConnecting = false;
+
+      function connectAgent() {
+        if (agentConnecting || !connecting) return;
+        agentConnecting = true;
+        stopIvr();
+        setStatus('ვუკავშირდები ასისტენტს…');
+
+        import(SDK_URL).then(mod => {
+          const Conversation = mod.Conversation;
+          return Conversation.startSession({
+            agentId: AGENT_ID,
+            onConnect: () => {
+              connecting = false;
+              callStartTime = Date.now();
+              setStatus('ხაზზეა — ისაუბრეთ');
+            },
+            onDisconnect: () => { cleanup('ზარი დასრულდა'); },
+            onError: (err) => {
+              console.error('Voice call error:', err);
+              setStatus('ტექნიკური ხარვეზი — სცადეთ ხელახლა');
+              setTimeout(() => cleanup(), 2500);
+            },
+            onModeChange: (m) => {
+              const mode = m && m.mode;
+              if (orb) {
+                orb.classList.toggle('vc-speaking', mode === 'speaking');
+                orb.classList.toggle('vc-listening', mode === 'listening');
+              }
+              if (mode === 'speaking') setStatus('ასისტენტი საუბრობს…');
+              else if (mode === 'listening') setStatus('გისმენთ…');
             }
-            if (mode === 'speaking') setStatus('ასისტენტი საუბრობს…');
-            else if (mode === 'listening') setStatus('გისმენთ…');
-          }
+          });
+        }).then(conv => {
+          conversation = conv;
+        }).catch(err => {
+          console.error('Voice call start failed:', err);
+          conversation = null;
+          const text = String((err && (err.message || err.name)) || err);
+          const micIssue = /NotAllowed|permission|denied|microphone|Permission/i.test(text);
+          setStatus(micIssue
+            ? 'მიკროფონზე წვდომა საჭიროა — დართეთ ნება და სცადეთ ხელახლა'
+            : 'ვერ დავუკავშირდი — სცადეთ ხელახლა');
+          setTimeout(() => cleanup(), 3500);
         });
+      }
+
+      try {
+        ivrAudio = new Audio(IVR_AUDIO_URL);
+        ivrAudio.preload = 'auto';
+
+        ivrAudio.onended = () => {
+          if (connecting && !agentConnecting) connectAgent();
+        };
+
+        ivrAudio.onerror = (e) => {
+          console.warn('IVR audio error, connecting directly:', e);
+          if (connecting && !agentConnecting) connectAgent();
+        };
+
+        const playPromise = ivrAudio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(err => {
+            console.warn('Audio play restricted, connecting directly:', err);
+            connectAgent();
+          });
+        }
       } catch (err) {
-        console.error('Voice call start failed:', err);
-        conversation = null;
-        const text = String((err && (err.message || err.name)) || err);
-        const micIssue = /NotAllowed|permission|denied|microphone|Permission/i.test(text);
-        setStatus(micIssue
-          ? 'მიკროფონზე წვდომა საჭიროა — დართეთ ნება და სცადეთ ხელახლა'
-          : 'ვერ დავუკავშირდი — სცადეთ ხელახლა');
-        setTimeout(() => cleanup(), 3500);
+        console.warn('IVR init failed, connecting directly:', err);
+        connectAgent();
       }
     }
 
     async function endCall() {
+      stopIvr();
       if (conversation) {
         try { await conversation.endSession(); } catch (e) {}
       }
