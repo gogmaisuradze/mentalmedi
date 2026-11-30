@@ -543,6 +543,37 @@
       background: var(--primary-hover);
     }
 
+    /* Error Highlighting & Gentle Animation */
+    .field-error {
+      border-color: #E53E3E !important;
+      background-color: #FFF5F5 !important;
+      box-shadow: 0 0 0 4px rgba(229, 62, 62, 0.14) !important;
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    .group-error {
+      border: 1.5px solid #E53E3E !important;
+      background-color: #FFF8F8 !important;
+      border-radius: var(--radius-md);
+      padding: 0.5rem;
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+
+    .field-error-msg {
+      color: #E53E3E;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 0.35rem;
+      display: block;
+      line-height: 1.3;
+    }
+
     /* Mobile Responsive Optimizations */
     @media (max-width: 640px) {
       .form-header {
@@ -1118,13 +1149,102 @@
       }
     });
 
+    // Helpers for visual error highlighting & smooth scrolling
+    function clearFieldError(el) {
+      if (!el) return;
+      el.classList.remove('field-error', 'group-error');
+      if (el.parentElement) {
+        const err = el.parentElement.querySelector('.field-error-msg');
+        if (err) err.remove();
+      }
+    }
+
+    function setFieldError(el, message) {
+      if (!el) return;
+      el.classList.add('field-error');
+      if (el.parentElement && !el.parentElement.querySelector('.field-error-msg')) {
+        const msg = document.createElement('span');
+        msg.className = 'field-error-msg';
+        msg.textContent = message || 'გთხოვთ შეავსოთ ეს ველი';
+        el.parentElement.appendChild(msg);
+      }
+      const remove = () => {
+        clearFieldError(el);
+        el.removeEventListener('input', remove);
+        el.removeEventListener('change', remove);
+      };
+      el.addEventListener('input', remove);
+      el.addEventListener('change', remove);
+    }
+
+    function setGroupError(containerEl, message) {
+      if (!containerEl) return;
+      containerEl.classList.add('group-error');
+      if (containerEl.parentElement && !containerEl.parentElement.querySelector('.field-error-msg')) {
+        const msg = document.createElement('span');
+        msg.className = 'field-error-msg';
+        msg.textContent = message || 'გთხოვთ მონიშნოთ მინიმუმ ერთი ვარიანტი';
+        containerEl.parentElement.appendChild(msg);
+      }
+      const remove = () => {
+        containerEl.classList.remove('group-error');
+        if (containerEl.parentElement) {
+          const err = containerEl.parentElement.querySelector('.field-error-msg');
+          if (err) err.remove();
+        }
+        containerEl.removeEventListener('change', remove);
+      };
+      containerEl.addEventListener('change', remove);
+    }
+
     // Form Submission
     const WEBHOOK_URL = 'https://meticulous-oyster.pikapod.net/webhook/mentalmedi-specialist-apply';
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      // Basic validation
+      let firstInvalid = null;
+
+      // 1. Text & Textarea fields validation
+      const requiredFields = [
+        { id: 'full_name', name: 'სახელი და გვარი' },
+        { id: 'title', name: 'პროფესიული სტატუსი / ტიტული' },
+        { id: 'phone', name: 'საკონტაქტო ტელეფონი' },
+        { id: 'email', name: 'საკონტაქტო ელფოსტა' },
+        { id: 'education', name: 'საბაზისო უმაღლესი განათლება' },
+        { id: 'experience_years', name: 'პრაქტიკული გამოცდილება (წლები)' },
+        { id: 'bio', name: 'მოკლე პროფესიული ბიოგრაფია' },
+        { id: 'credo', name: 'ცხოვრებისეული ან პროფესიული კრედო' }
+      ];
+
+      requiredFields.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el || !el.value.trim()) {
+          setFieldError(el, `გთხოვთ შეავსოთ: ${item.name}`);
+          if (!firstInvalid) firstInvalid = el;
+        } else {
+          clearFieldError(el);
+        }
+      });
+
+      // 2. PPT Specialization Checkboxes Validation
+      const pptChecked = document.querySelectorAll('input[name="ppt_status"]:checked');
+      const pptContainer = document.querySelector('.checkbox-group');
+      if (pptChecked.length === 0) {
+        setGroupError(pptContainer, 'გთხოვთ მონიშნოთ თქვენი PPT სპეციალიზაციის საფეხური');
+        if (!firstInvalid) firstInvalid = pptContainer;
+      }
+
+      // If any field is invalid, smoothly scroll directly to it and focus
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof firstInvalid.focus === 'function') {
+          setTimeout(() => firstInvalid.focus(), 300);
+        }
+        return;
+      }
+
+      // Collect values
       const fullName = document.getElementById('full_name').value.trim();
       const title = document.getElementById('title').value.trim();
       const phone = document.getElementById('phone').value.trim();
@@ -1134,17 +1254,7 @@
       const bio = document.getElementById('bio').value.trim();
       const credo = document.getElementById('credo').value.trim();
 
-      if (!fullName || !title || !phone || !email || !education || !experienceYears || !bio || !credo) {
-        alert('გთხოვთ შეავსოთ ყველა სავალდებულო ველი (*)');
-        return;
-      }
-
-      // Collect Checkboxes
       const pptStatusArr = Array.from(document.querySelectorAll('input[name="ppt_status"]:checked')).map(el => el.value);
-      if (pptStatusArr.length === 0) {
-        alert('გთხოვთ მონიშნოთ თქვენი PPT სპეციალიზაციის სტატუსი');
-        return;
-      }
 
       const targetGroupsArr = Array.from(document.querySelectorAll('input[name="target_groups"]:checked')).map(el => el.value);
       const themesArr = Array.from(document.querySelectorAll('input[name="themes"]:checked')).map(el => el.value);
