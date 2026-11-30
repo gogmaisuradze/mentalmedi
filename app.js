@@ -1674,7 +1674,7 @@ document.addEventListener('DOMContentLoaded', () => {
   (function initVoiceCall() {
     const AGENT_ID = 'agent_2101m8p4ctbpeg8r6x3paa1c9000';
     const SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.38.0/+esm';
-    const IVR_AUDIO_URL = 'audio/v4_standard_ring_nina.mp3';
+    const IVR_AUDIO_URL = 'audio/final_mentalmedi_ring_disclaimer.mp3';
     const EVENTS_WEBHOOK = 'https://meticulous-oyster.pikapod.net/webhook/mentalmedi-website-events';
 
     const callBtn = document.getElementById('botVoiceCallBtn');
