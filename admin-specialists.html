@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>სპეციალისტების მართვის პანელი • MentalMedi Admin</title>
+  
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4.4">
+
+  <style>
+    body {
+      background-color: #F4F7F6;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Admin Top Navigation */
+    .admin-navbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-nav-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .admin-logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+    }
+
+    .admin-logo-area img {
+      height: 38px;
+      width: auto;
+    }
+
+    .admin-logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-logo-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .admin-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background: var(--primary);
+      color: #FFFFFF;
+      letter-spacing: 0.05em;
+    }
+
+    .admin-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-action-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1.5px solid var(--border-color);
+      background: #FFFFFF;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .btn-action-sm:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-action-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-action-primary:hover {
+      background: var(--primary-hover);
+      color: #FFFFFF;
+    }
+
+    /* Main Content Area */
+    .admin-content {
+      max-width: 1300px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.5rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* KPI Header Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      padding: 1.5rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: var(--transition);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1;
+      margin-top: 0.35rem;
+    }
+
+    .kpi-card.pending .kpi-value { color: var(--accent); }
+    .kpi-card.approved .kpi-value { color: #2B8A3E; }
+    .kpi-card.rejected .kpi-value { color: #868E96; }
+
+    /* Filter & Controls Toolbar */
+    .toolbar-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-md);
+    }
+
+    .tab-btn {
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+    }
+
+    .tab-count {
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      font-size: 0.72rem;
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 380px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.65rem 1rem 0.65rem 2.4rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(44, 110, 97, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    /* Specialists Cards Grid */
+    .specialists-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 480px) {
+      .specialists-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .spec-admin-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .spec-admin-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: #CAD8D3;
+    }
+
+    .spec-card-top {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .spec-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .spec-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .spec-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .spec-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.2rem;
+      line-height: 1.3;
+    }
+
+    .spec-title-tag {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      line-height: 1.3;
+    }
+
+    .spec-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .spec-status-pill.pending {
+      background: var(--accent-light);
+      color: var(--accent-hover);
+      border: 1px solid rgba(229,131,72,0.3);
+    }
+
+    .spec-status-pill.approved {
+      background: #EBFBEE;
+      color: #2B8A3E;
+      border: 1px solid rgba(43,138,62,0.3);
+    }
+
+    .spec-status-pill.rejected {
+      background: #F1F3F5;
+      color: #868E96;
+      border: 1px solid #CED4DA;
+    }
+
+    .spec-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+      padding: 0.85rem;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .spec-meta-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      line-height: 1.4;
+    }
+
+    .spec-meta-icon {
+      font-size: 0.85rem;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .spec-contacts {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.82rem;
+    }
+
+    .spec-contacts a {
+      color: var(--secondary);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.65rem;
+      background: var(--primary-light);
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .spec-contacts a:hover {
+      background: #DCEEE9;
+    }
+
+    .spec-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn-detail {
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: var(--transition);
+    }
+
+    .btn-detail:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-group-decision {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .btn-approve {
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #2B8A3E;
+      background: #EBFBEE;
+      color: #2B8A3E;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .btn-approve:hover {
+      background: #2B8A3E;
+      color: #FFFFFF;
+    }
+
+    .btn-reject {
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #CED4DA;
+      background: #F8F9FA;
+      color: #868E96;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-reject:hover {
+      background: #FA5252;
+      border-color: #FA5252;
+      color: #FFFFFF;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 29, 24, 0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 9999;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover {
+      color: var(--primary);
+    }
+
+    .modal-body {
+      padding: 2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .detail-section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .detail-row {
+      margin-bottom: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .detail-val {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    /* Auth Gate PIN */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      background: #0D1D18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 1.5rem;
+    }
+
+    .auth-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      max-width: 420px;
+      width: 100%;
+      padding: 3rem 2.25rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .auth-card h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.75rem;
+    }
+
+    .pin-input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.8rem;
+      letter-spacing: 0.4em;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      outline: none;
+      margin-bottom: 1.25rem;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .pin-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(28, 78, 67, 0.12);
+    }
+
+    .btn-auth {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-auth:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Code Export Modal */
+    .export-textarea {
+      width: 100%;
+      height: 280px;
+      background: #1E1E1E;
+      color: #D4D4D4;
+      font-family: monospace;
+      font-size: 0.82rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: none;
+      outline: none;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Auth Gate PIN Screen -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div style="font-size: 2.8rem; margin-bottom: 0.75rem;">🔒</div>
+      <h2>MentalMedi Admin</h2>
+      <p>სპეციალისტების ბაზაზე წვდომისთვის შეიყვანეთ ადმინ PIN კოდი</p>
+      <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="6" autofocus>
+      <button type="button" id="pinSubmitBtn" class="btn-auth">შესვლა</button>
+      <div id="pinError" style="color: #E53E3E; font-size: 0.82rem; margin-top: 0.75rem; display: none;">
+        არასწორი PIN კოდი. სცადეთ ხელახლა.
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Navbar -->
+  <header class="admin-navbar">
+    <div class="admin-nav-container">
+      <a href="index.html" class="admin-logo-area">
+        <img src="logo_emblem.png" alt="MentalMedi Logo">
+        <div class="admin-logo-text">
+          <span class="admin-logo-title">
+            MentalMedi
+            <span class="admin-badge">ADMIN</span>
+          </span>
+        </div>
+      </a>
+
+      <div class="admin-nav-actions">
+        <a href="specialist-register.html" target="_blank" class="btn-action-sm">
+          <span>🔗</span>
+          <span>კითხვარის გახსნა</span>
+        </a>
+        <button id="refreshBtn" class="btn-action-sm">
+          <span>🔄</span>
+          <span>განახლება</span>
+        </button>
+        <button id="exportCodeBtn" class="btn-action-sm btn-action-primary">
+          <span>📋</span>
+          <span>საიტზე გამოქვეყნების კოდი</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content Container -->
+  <main class="admin-content">
+
+    <!-- KPI Metric Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>სულ რეგისტრირებული</span>
+          <span>👥</span>
+        </div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </div>
+
+      <div class="kpi-card pending">
+        <div class="kpi-label">
+          <span>განსახილველი (Pending)</span>
+          <span>⏳</span>
+        </div>
+        <div class="kpi-value" id="kpiPending">0</div>
+      </div>
+
+      <div class="kpi-card approved">
+        <div class="kpi-label">
+          <span>დადასტურებული</span>
+          <span>✓</span>
+        </div>
+        <div class="kpi-value" id="kpiApproved">0</div>
+      </div>
+
+      <div class="kpi-card rejected">
+        <div class="kpi-label">
+          <span>უარყოფილი</span>
+          <span>✕</span>
+        </div>
+        <div class="kpi-value" id="kpiRejected">0</div>
+      </div>
+    </div>
+
+    <!-- Toolbar Filters -->
+    <div class="toolbar-card">
+      <div class="filter-tabs">
+        <button class="tab-btn active" data-filter="all">
+          <span>ყველა</span>
+          <span class="tab-count" id="countAll">0</span>
+        </button>
+        <button class="tab-btn" data-filter="pending">
+          <span>განსახილველი</span>
+          <span class="tab-count" id="countPending">0</span>
+        </button>
+        <button class="tab-btn" data-filter="approved">
+          <span>დადასტურებული</span>
+          <span class="tab-count" id="countApproved">0</span>
+        </button>
+        <button class="tab-btn" data-filter="rejected">
+          <span>უარყოფილი</span>
+          <span class="tab-count" id="countRejected">0</span>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="ძებნა სახელით, ტიტულით, ენით...">
+      </div>
+    </div>
+
+    <!-- Specialists List Grid -->
+    <div id="specialistsGrid" class="specialists-grid">
+      <!-- Injected dynamically via JS -->
+      <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+        იტვირთება მონაცემები...
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Specialist Details Modal -->
+  <div class="modal-overlay" id="detailsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalName">სპეციალისტის პროფილი</h3>
+        <button class="modal-close" id="closeDetailsModal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalDetailsBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Code Modal -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>საიტზე გამოქვეყნების კოდი</h3>
+        <button class="modal-close" id="closeExportModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">
+          ქვემოთ მოცემულია მხოლოდ <strong>დადასტურებული (Approved)</strong> სპეციალისტების მონაცემები. შეგიძლიათ დააკოპიროთ და პირდაპირ განაახლოთ <code>app.js</code> ფაილში არსებული <code>specialistsData</code> ბლოკი.
+        </p>
+        <textarea id="exportTextarea" class="export-textarea" readonly></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button id="copyExportBtn" class="btn-action-sm btn-action-primary">
+            <span>📋</span>
+            <span>კოპირება ბუფერში</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // Admin Security Gate (PIN: 2026)
+    // ==========================================
+    const ADMIN_PIN = '2026';
+    const authGate = document.getElementById('authGate');
+    const pinInput = document.getElementById('pinInput');
+    const pinSubmitBtn = document.getElementById('pinSubmitBtn');
+    const pinError = document.getElementById('pinError');
+
+    function checkAuth() {
+      if (sessionStorage.getItem('mentalmedi_admin_auth') === 'true') {
+        authGate.style.display = 'none';
+        loadSpecialists();
+      } else {
+        authGate.style.display = 'flex';
+      }
+    }
+
+    pinSubmitBtn.addEventListener('click', () => {
+      if (pinInput.value.trim() === ADMIN_PIN) {
+        sessionStorage.setItem('mentalmedi_admin_auth', 'true');
+        authGate.style.display = 'none';
+        loadSpecialists();
+      } else {
+        pinError.style.display = 'block';
+        pinInput.value = '';
+      }
+    });
+
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') pinSubmitBtn.click();
+    });
+
+    // ==========================================
+    // Data Loading & State Management
+    // ==========================================
+    const LIST_WEBHOOK_URL = 'https://meticulous-oyster.pikapod.net/webhook/mentalmedi-specialists-list';
+    const STATUS_WEBHOOK_URL = 'https://meticulous-oyster.pikapod.net/webhook/mentalmedi-specialist-status';
+    const DELETE_WEBHOOK_URL = 'https://meticulous-oyster.pikapod.net/webhook/mentalmedi-specialist-delete';
+
+    let allSpecialists = [];
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    async function loadSpecialists() {
+      const grid = document.getElementById('specialistsGrid');
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+          <div class="spinner" style="display:inline-block; border-color: var(--primary); border-top-color: transparent;"></div>
+          <div style="margin-top: 0.75rem;">მონაცემები იტვირთება ბაზიდან...</div>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(LIST_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+
+        const data = await res.json();
+        if (data.success && Array.isArray(data.specialists)) {
+          allSpecialists = data.specialists;
+          updateKPIs();
+          renderCards();
+        } else {
+          throw new Error('ბაზიდან მონაცემების მიღება ვერ მოხერხდა');
+        }
+      } catch (err) {
+        console.error('Fetch error:', err);
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #E53E3E;">
+            ⚠️ შეცდომა მონაცემების ჩატვირთვისას: ${err.message}
+            <div style="margin-top: 1rem;">
+              <button onclick="loadSpecialists()" class="btn-action-sm">ხელახლა ცდა</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function updateKPIs() {
+      const total = allSpecialists.length;
+      const pending = allSpecialists.filter(s => s.status === 'pending').length;
+      const approved = allSpecialists.filter(s => s.status === 'approved').length;
+      const rejected = allSpecialists.filter(s => s.status === 'rejected').length;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiPending').textContent = pending;
+      document.getElementById('kpiApproved').textContent = approved;
+      document.getElementById('kpiRejected').textContent = rejected;
+
+      document.getElementById('countAll').textContent = total;
+      document.getElementById('countPending').textContent = pending;
+      document.getElementById('countApproved').textContent = approved;
+      document.getElementById('countRejected').textContent = rejected;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('specialistsGrid');
+      
+      const filtered = allSpecialists.filter(spec => {
+        // Status filter
+        if (currentFilter !== 'all' && spec.status !== currentFilter) return false;
+        
+        // Search filter
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchName = (spec.full_name || '').toLowerCase().includes(q);
+          const matchTitle = (spec.title || '').toLowerCase().includes(q);
+          const matchEmail = (spec.email || '').toLowerCase().includes(q);
+          const matchPhone = (spec.phone || '').toLowerCase().includes(q);
+          const matchLang = (spec.languages || '').toLowerCase().includes(q);
+          const matchPPT = (spec.ppt_status || '').toLowerCase().includes(q);
+          return matchName || matchTitle || matchEmail || matchPhone || matchLang || matchPPT;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+            სპეციალისტი ვერ მოიძებნა ამ ფილტრით.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(spec => {
+        let raw = {};
+        try { raw = JSON.parse(spec.raw_json || '{}'); } catch(e) {}
+
+        const statusLabel = spec.status === 'approved' ? 'დადასტურებული' : (spec.status === 'rejected' ? 'უარყოფილი' : 'განსახილველი');
+        const statusClass = spec.status || 'pending';
+
+        // Avatar
+        const avatarHtml = raw.photo_url 
+          ? `<img src="${raw.photo_url}" alt="${spec.full_name}">`
+          : `<span>${(spec.full_name || 'M')[0]}</span>`;
+
+        return `
+          <div class="spec-admin-card" data-id="${spec.id}">
+            <div>
+              <div class="spec-card-top">
+                <div class="spec-avatar">${avatarHtml}</div>
+                <div class="spec-info">
+                  <div class="spec-name">${spec.full_name}</div>
+                  <div class="spec-title-tag">${spec.title}</div>
+                  <span class="spec-status-pill ${statusClass}">
+                    <span>${spec.status === 'approved' ? '✓' : (spec.status === 'rejected' ? '✕' : '⏳')}</span>
+                    <span>${statusLabel}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="spec-meta-list">
+                <div class="spec-meta-item">
+                  <span class="spec-meta-icon">🎓</span>
+                  <span><strong>PPT:</strong> ${spec.ppt_status || 'არ არის მითითებული'}</span>
+                </div>
+                <div class="spec-meta-item">
+                  <span class="spec-meta-icon">⏱</span>
+                  <span><strong>გამოცდილება:</strong> ${spec.experience_years} წელი</span>
+                </div>
+                <div class="spec-meta-item">
+                  <span class="spec-meta-icon">🌐</span>
+                  <span><strong>ენები:</strong> ${spec.languages || 'ქართული'}</span>
+                </div>
+                <div class="spec-meta-item">
+                  <span class="spec-meta-icon">📍</span>
+                  <span><strong>ფორმატი:</strong> ${spec.format || 'ორივე'}</span>
+                </div>
+              </div>
+
+              <div class="spec-contacts">
+                <a href="tel:${spec.phone}">📞 ${spec.phone}</a>
+                <a href="mailto:${spec.email}">✉️ ${spec.email}</a>
+              </div>
+            </div>
+
+            <div class="spec-card-actions">
+              <div style="display: flex; gap: 0.4rem;">
+                <button class="btn-detail" onclick="viewDetails(${spec.id})">👁 დეტალები</button>
+                <button class="btn-detail" onclick="deleteSpecialist(${spec.id})" title="ბაზიდან წაშლა" style="color: #E53E3E; border-color: #FED7D7;">🗑</button>
+              </div>
+              <div class="btn-group-decision">
+                ${spec.status !== 'approved' ? `<button class="btn-approve" onclick="updateStatus(${spec.id}, 'approved')">✓ დასტური</button>` : ''}
+                ${spec.status !== 'rejected' ? `<button class="btn-reject" onclick="updateStatus(${spec.id}, 'rejected')">✕ უარყოფა</button>` : ''}
+                ${spec.status !== 'pending' ? `<button class="btn-detail" onclick="updateStatus(${spec.id}, 'pending')" title="დაბრუნება განხილვაში">↺</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // Status Update Action
+    // ==========================================
+    async function updateStatus(id, newStatus) {
+      const spec = allSpecialists.find(s => s.id === id);
+      if (!spec) return;
+
+      const confirmMsg = newStatus === 'approved' 
+        ? `დარწმუნებული ხართ, რომ გსურთ დაადასტუროთ სპეციალისტი: ${spec.full_name}?`
+        : (newStatus === 'rejected' ? `გსურთ უარყოთ სპეციალისტი: ${spec.full_name}?` : `გსურთ სტატუსის გადაყვანა განხილვაში?`);
+
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        const res = await fetch(STATUS_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, status: newStatus })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          spec.status = newStatus;
+          updateKPIs();
+          renderCards();
+        } else {
+          alert('სტატუსის განახლება ვერ მოხერხდა: ' + (data.message || 'უცნობი შეცდომა'));
+        }
+      } catch (err) {
+        alert('შეცდომა კავშირისას: ' + err.message);
+      }
+    }
+
+    async function deleteSpecialist(id) {
+      const spec = allSpecialists.find(s => s.id === id);
+      if (!spec) return;
+
+      if (!confirm(`ნამდვილად გსურთ ბაზიდან წაშალოთ სპეციალისტი: ${spec.full_name}?`)) return;
+
+      try {
+        const res = await fetch(DELETE_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          allSpecialists = allSpecialists.filter(s => s.id !== id);
+          updateKPIs();
+          renderCards();
+        } else {
+          alert('წაშლა ვერ მოხერხდა: ' + (data.message || 'უცნობი შეცდომა'));
+        }
+      } catch (err) {
+        alert('შეცდომა კავშირისას: ' + err.message);
+      }
+    }
+
+    // ==========================================
+    // Full Details Modal
+    // ==========================================
+    const detailsModal = document.getElementById('detailsModal');
+    const modalDetailsBody = document.getElementById('modalDetailsBody');
+    const modalName = document.getElementById('modalName');
+    const closeDetailsModal = document.getElementById('closeDetailsModal');
+
+    function viewDetails(id) {
+      const spec = allSpecialists.find(s => s.id === id);
+      if (!spec) return;
+
+      let raw = {};
+      try { raw = JSON.parse(spec.raw_json || '{}'); } catch(e) {}
+
+      modalName.textContent = spec.full_name + ' • ' + spec.title;
+
+      modalDetailsBody.innerHTML = `
+        <div style="display: flex; gap: 1.5rem; align-items: center; background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-lg);">
+          <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; background: #FFF; border: 2px solid var(--border-color); flex-shrink: 0;">
+            ${raw.photo_url ? `<img src="${raw.photo_url}" style="width:100%; height:100%; object-fit:cover;">` : `<div style="font-size:2.5rem; text-align:center; line-height:80px;">👤</div>`}
+          </div>
+          <div>
+            <h4 style="font-size: 1.2rem; color: var(--primary); font-weight: 800;">${spec.full_name}</h4>
+            <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.4rem;">${spec.title}</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              📞 <a href="tel:${spec.phone}">${spec.phone}</a> • ✉️ <a href="mailto:${spec.email}">${spec.email}</a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">განათლება & კვალიფიკაცია</div>
+          <div class="detail-row">
+            <div class="detail-label">საბაზისო განათლება:</div>
+            <div class="detail-val">${raw.education || 'არ არის მითითებული'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">PPT სპეციალიზაცია:</div>
+            <div class="detail-val">${spec.ppt_status || 'არ არის მითითებული'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">დამატებითი მეთოდები / სერტიფიკატები:</div>
+            <div class="detail-val">${raw.additional_methods || '—'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">ასოციაციების წევრობა:</div>
+            <div class="detail-val">${raw.associations || '—'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">პრაქტიკული გამოცდილება:</div>
+            <div class="detail-val">${spec.experience_years} წელი</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">სამუშაო მიმართულებები & ფორმატი</div>
+          <div class="detail-row">
+            <div class="detail-label">ასაკობრივი და სამიზნე ჯგუფები:</div>
+            <div class="detail-val">${raw.target_groups || '—'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">ძირითადი თემატიკა:</div>
+            <div class="detail-val">${raw.themes || '—'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">კონსულტაციის ფორმატი & ენები:</div>
+            <div class="detail-val">${spec.format} • 🌐 ${spec.languages}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">პორტრეტი, კრედო & მიმართვა</div>
+          <div class="detail-row">
+            <div class="detail-label">მოკლე ბიოგრაფია:</div>
+            <div class="detail-val" style="line-height: 1.6;">${raw.bio || '—'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">ცხოვრებისეული ან პროფესიული კრედო:</div>
+            <div class="detail-val" style="font-style: italic; color: var(--secondary);">„${raw.credo || '—'}“</div>
+          </div>
+          ${raw.client_message ? `
+            <div class="detail-row">
+              <div class="detail-label">მიმართვა პოტენციური კლიენტისთვის:</div>
+              <div class="detail-val">„${raw.client_message}“</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      detailsModal.style.display = 'flex';
+    }
+
+    closeDetailsModal.addEventListener('click', () => {
+      detailsModal.style.display = 'none';
+    });
+
+    // Close on backdrop click
+    detailsModal.addEventListener('click', (e) => {
+      if (e.target === detailsModal) detailsModal.style.display = 'none';
+    });
+
+    // ==========================================
+    // Filter Tabs & Search Listeners
+    // ==========================================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderCards();
+      });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderCards();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      loadSpecialists();
+    });
+
+    // ==========================================
+    // Code Export for Live Website Sync
+    // ==========================================
+    const exportCodeBtn = document.getElementById('exportCodeBtn');
+    const exportModal = document.getElementById('exportModal');
+    const closeExportModal = document.getElementById('closeExportModal');
+    const exportTextarea = document.getElementById('exportTextarea');
+    const copyExportBtn = document.getElementById('copyExportBtn');
+
+    exportCodeBtn.addEventListener('click', () => {
+      const approved = allSpecialists.filter(s => s.status === 'approved');
+      
+      const exportObject = {};
+      approved.forEach((spec, idx) => {
+        let raw = {};
+        try { raw = JSON.parse(spec.raw_json || '{}'); } catch(e) {}
+        
+        exportObject[idx + 1] = {
+          name: spec.full_name,
+          role: spec.title,
+          exp: `${spec.experience_years} წლიანი გამოცდილება`,
+          img: raw.photo_url || `team_lali.png`,
+          bio: raw.bio || '',
+          credo: raw.credo || '',
+          focus: raw.themes || '',
+          targetGroups: raw.target_groups || '',
+          pptStatus: spec.ppt_status || '',
+          format: spec.format || '',
+          languages: spec.languages || 'ქართული'
+        };
+      });
+
+      exportTextarea.value = `// დამტკიცებული სპეციალისტების ბაზა (დაგენერირებულია: ${new Date().toLocaleDateString('ka-GE')})\nconst specialistsData = ${JSON.stringify(exportObject, null, 2)};`;
+      exportModal.style.display = 'flex';
+    });
+
+    closeExportModal.addEventListener('click', () => {
+      exportModal.style.display = 'none';
+    });
+
+    exportModal.addEventListener('click', (e) => {
+      if (e.target === exportModal) exportModal.style.display = 'none';
+    });
+
+    copyExportBtn.addEventListener('click', () => {
+      exportTextarea.select();
+      navigator.clipboard.writeText(exportTextarea.value).then(() => {
+        copyExportBtn.querySelector('span:last-child').textContent = 'დაკოპირდა! ✓';
+        setTimeout(() => {
+          copyExportBtn.querySelector('span:last-child').textContent = 'კოპირება ბუფერში';
+        }, 2000);
+      });
+    });
+
+    // Check Auth on Init
+    checkAuth();
+  </script>
+</body>
+</html>

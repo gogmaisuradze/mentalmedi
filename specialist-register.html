@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>სპეციალისტის პროფილის კითხვარი • MentalMedi</title>
+  
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4.4">
+
+  <style>
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-header-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .form-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--primary);
+    }
+
+    .form-brand img {
+      height: 38px;
+      width: auto;
+    }
+
+    .form-brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-brand-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+
+    .form-brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .private-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--radius-full);
+      background: var(--accent-light);
+      color: var(--accent-hover);
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid rgba(229, 131, 72, 0.25);
+    }
+
+    .form-container {
+      max-width: 860px;
+      margin: 2.5rem auto 4rem;
+      padding: 0 1.25rem;
+      width: 100%;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #1C4E43 0%, #29685B 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -10%;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(229,131,72,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-banner h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-banner p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      opacity: 0.92;
+      max-width: 720px;
+    }
+
+    .form-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      padding: 2.25rem 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-label .required {
+      color: #E53E3E;
+      margin-left: 0.2rem;
+    }
+
+    .form-label .field-hint {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: #FFFFFF;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 4px rgba(44, 110, 97, 0.12);
+    }
+
+    .form-textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Checkbox & Radio cards */
+    .checkbox-group, .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 640px) {
+      .checkbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .choice-card:hover {
+      border-color: var(--secondary);
+      background: var(--bg-subtle);
+    }
+
+    .choice-card input[type="checkbox"],
+    .choice-card input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.15rem;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .choice-card.checked {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .choice-content {
+      flex: 1;
+    }
+
+    .choice-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .choice-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Radio pills for format */
+    .pill-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-label {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: #FFFFFF;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .pill-label input {
+      display: none;
+    }
+
+    .pill-label.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Photo Upload Area */
+    .photo-upload-container {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .photo-upload-container.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .avatar-preview {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-placeholder-icon {
+      font-size: 2.2rem;
+      color: var(--text-muted);
+    }
+
+    .upload-actions {
+      flex: 1;
+    }
+
+    .upload-actions h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+
+    .upload-actions p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .btn-upload {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-color);
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-upload:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Submit Section */
+    .submit-section {
+      text-align: center;
+      padding: 1.5rem 0 2rem;
+    }
+
+    .btn-submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 1rem 2.75rem;
+      border-radius: var(--radius-full);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(28, 78, 67, 0.25);
+      transition: var(--transition);
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(28, 78, 67, 0.32);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Success Modal */
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 29, 24, 0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 9999;
+    }
+
+    .success-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      max-width: 520px;
+      width: 100%;
+      padding: 3rem 2.25rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .success-icon {
+      width: 76px;
+      height: 76px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.25rem;
+      margin: 0 auto 1.5rem;
+    }
+
+    .success-card h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .success-card p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    .btn-return {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.8rem;
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: var(--radius-full);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .btn-return:hover {
+      background: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden Page Top Bar -->
+  <header class="form-header">
+    <div class="form-header-container">
+      <a href="index.html" class="form-brand">
+        <img src="logo_emblem.png" alt="MentalMedi Logo">
+        <div class="form-brand-text">
+          <span class="form-brand-title">MentalMedi</span>
+          <span class="form-brand-subtitle">Clinical Excellence</span>
+        </div>
+      </a>
+      <div class="private-badge">
+        <span>🔒</span>
+        <span>შიდა სარეგისტრაციო ფორმა</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="form-container">
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <h1>სპეციალისტის პროფილის კითხვარი</h1>
+      <p>
+        მოგესალმებით! პლატფორმა <strong>MentalMedi.ge</strong>-ზე პოზიტიური და ტრანსკულტურული ფსიქოთერაპიის მიმართულების წარმომადგენლების პროფილების განსათავსებლად, გთხოვთ, შეავსოთ ქვემოთ მოცემული კითხვარი. შევსებული ინფორმაციის საფუძველზე შეიქმნება თქვენი პროფესიული პროფილი.
+      </p>
+    </div>
+
+    <!-- Registration Form -->
+    <form id="specialistForm" novalidate>
+
+      <!-- 1. ზოგადი ინფორმაცია -->
+      <div class="form-card">
+        <div class="section-header">
+          <div class="section-number">1</div>
+          <h2 class="section-title">ზოგადი ინფორმაცია</h2>
+        </div>
+
+        <div class="field-grid">
+          <div class="form-group full-width">
+            <label class="form-label" for="full_name">
+              სახელი და გვარი <span class="required">*</span>
+              <span class="field-hint">როგორც გსურთ, რომ საიტზე გამოჩნდეს</span>
+            </label>
+            <input type="text" id="full_name" name="full_name" class="form-input" placeholder="მაგ.: ნინო კალანდაძე" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label" for="title">
+              პროფესიული სტატუსი / ტიტული <span class="required">*</span>
+              <span class="field-hint">მაგ.: ფსიქოთერაპევტი, ფსიქოლოგი, ფსიქოკონსულტანტი, არტ-თერაპევტი</span>
+            </label>
+            <input type="text" id="title" name="title" class="form-input" placeholder="მაგ.: ფსიქოთერაპევტი, PPT კონსულტანტი" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">
+              საკონტაქტო ტელეფონი <span class="required">*</span>
+              <span class="field-hint">🔒 მხოლოდ შიდა კომუნიკაციისთვის, საჯაროდ არ ქვეყნდება</span>
+            </label>
+            <input type="tel" id="phone" name="phone" class="form-input" placeholder="+995 5XX XX XX XX" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">
+              საკონტაქტო ელფოსტა <span class="required">*</span>
+              <span class="field-hint">🔒 მხოლოდ შიდა კომუნიკაციისთვის, საჯაროდ არ ქვეყნდება</span>
+            </label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="name@example.com" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. განათლება და კვალიფიკაცია -->
+      <div class="form-card">
+        <div class="section-header">
+          <div class="section-number">2</div>
+          <h2 class="section-title">განათლება და კვალიფიკაცია</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="education">
+            საბაზისო უმაღლესი განათლება <span class="required">*</span>
+            <span class="field-hint">უნივერსიტეტი, ფაკულტეტი, აკადემიური ხარისხი (ბაკალავრი, მაგისტრი, დოქტორი)</span>
+          </label>
+          <textarea id="education" name="education" class="form-textarea" placeholder="მაგ.: თბილისის სახელმწიფო უნივერსიტეტი, ფსიქოლოგიისა და განათლების მეცნიერებათა ფაკულტეტი, კლინიკური ფსიქოლოგიის მაგისტრი" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            სპეციალიზაცია პოზიტიურ და ტრანსკულტურულ ფსიქოთერაპიაში (PPT) <span class="required">*</span>
+            <span class="field-hint">მონიშნეთ თქვენი მიმდინარე ან მიღწეული სტატუსი (შესაძლებელია რამდენიმეს არჩევა)</span>
+          </label>
+          <div class="checkbox-group">
+            <label class="choice-card">
+              <input type="checkbox" name="ppt_status" value="საბაზისო კურსის კონსულტანტი">
+              <div class="choice-content">
+                <div class="choice-title">პოზიტიური ფსიქოთერაპიის საბაზისო კურსი - ფსიქოკონსულტანტი</div>
+                <div class="choice-desc">Basic Consultant in Positive Psychotherapy</div>
+              </div>
+            </label>
+
+            <label class="choice-card">
+              <input type="checkbox" name="ppt_status" value="მასტერ-კურსის მონაწილე">
+              <div class="choice-content">
+                <div class="choice-title">პოზიტიური ფსიქოთერაპიის მასტერ-კურსის მონაწილე - ფსიქოთერაპევტი</div>
+                <div class="choice-desc">Master Course Candidate in Positive Psychotherapy</div>
+              </div>
+            </label>
+
+            <label class="choice-card">
+              <input type="checkbox" name="ppt_status" value="სერტიფიცირებული WAPP ფსიქოთერაპევტი">
+              <div class="choice-content">
+                <div class="choice-title">სერტიფიცირებული პოზიტიური ფსიქოთერაპევტი (WAPP)</div>
+                <div class="choice-desc">Certified Positive Psychotherapist (World Association for Positive Psychotherapy)</div>
+              </div>
+            </label>
+
+            <label class="choice-card">
+              <input type="checkbox" name="ppt_status" value="ტრენერი / სუპერვიზორი">
+              <div class="choice-content">
+                <div class="choice-title">ტრენერი / სუპერვიზორი</div>
+                <div class="choice-desc">WAPP Accredited Trainer / Supervisor</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="additional_methods">
+            დამატებითი თერაპიული მეთოდები, სერტიფიკატები და გავლილი სასწავლო პროგრამები
+            <span class="field-hint">მაგ.: არტ-თერაპია, კოგნიტურ-ბიჰევიორული თერაპია (CBT), გეშტალტი, ტრავმათერაპია და სხვ.</span>
+          </label>
+          <textarea id="additional_methods" name="additional_methods" class="form-textarea" placeholder="მიუთითეთ მეთოდები ან სერტიფიკატები..."></textarea>
+        </div>
+
+        <div class="field-grid">
+          <div class="form-group">
+            <label class="form-label" for="associations">
+              პროფესიული ასოციაციების წევრობა
+              <span class="field-hint">მაგ.: WAPP, EAP, საქართველოს პოზიტიური ფსიქოთერაპიის ასოციაცია</span>
+            </label>
+            <input type="text" id="associations" name="associations" class="form-input" placeholder="ასოციაციის სახელწოდება">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="experience_years">
+              პრაქტიკული მუშაობის გამოცდილება (წლები) <span class="required">*</span>
+              <span class="field-hint">წლების რაოდენობა პრაქტიკაში</span>
+            </label>
+            <input type="number" id="experience_years" name="experience_years" class="form-input" min="0" max="60" placeholder="მაგ.: 5" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. სამუშაო მიმართულებები და ფორმატი -->
+      <div class="form-card">
+        <div class="section-header">
+          <div class="section-number">3</div>
+          <h2 class="section-title">სამუშაო მიმართულებები და ფორმატი</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            რომელ ასაკობრივ და სამიზნე ჯგუფებთან მუშაობთ? <span class="required">*</span>
+            <span class="field-hint">მონიშნეთ ყველა შესაბამისი</span>
+          </label>
+          <div class="checkbox-grid">
+            <label class="choice-card">
+              <input type="checkbox" name="target_groups" value="ბავშვები (3–6 წელი)">
+              <div class="choice-title">ბავშვები (3–6 წელი)</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="target_groups" value="ბავშვები (6–12 წელი)">
+              <div class="choice-title">ბავშვები (6–12 წელი)</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="target_groups" value="მოზარდები (12–17 წელი)">
+              <div class="choice-title">მოზარდები (12–17 წელი)</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="target_groups" value="ზრდასრულები (18+)">
+              <div class="choice-title">ზრდასრულები (18+)</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="target_groups" value="წყვილები">
+              <div class="choice-title">წყვილები (წყვილთა თერაპია)</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="target_groups" value="ოჯახები">
+              <div class="choice-title">ოჯახები (ოჯახური თერაპია)</div>
+            </label>
+            <label class="choice-card full-width">
+              <input type="checkbox" name="target_groups" value="ჯგუფური თერაპია">
+              <div class="choice-title">ჯგუფური თერაპია</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            ძირითადი საკითხები და თემატიკა, რაზეც მუშაობთ <span class="required">*</span>
+            <span class="field-hint">მონიშნეთ თემები, რომლებშიც გაქვთ პრაქტიკა</span>
+          </label>
+          <div class="checkbox-grid">
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="შფოთვა, პანიკური შეტევები, სტრესის მართვა">
+              <div class="choice-title">შფოთვა, პანიკური შეტევები, სტრესის მართვა</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="დეპრესიული განწყობა, ემოციური გადაღლა">
+              <div class="choice-title">დეპრესიული განწყობა, ემოციური გადაღლა</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="თვითშეფასება, პიროვნული განვითარება და რესურსები">
+              <div class="choice-title">თვითშეფასება, პიროვნული განვითარება და რესურსები</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="ურთიერთობების სირთულეები და ოჯახური კრიზისები">
+              <div class="choice-title">ურთიერთობების სირთულეები და ოჯახური კრიზისები</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="ტრავმული გამოცდილება, დანაკარგი, გლოვა">
+              <div class="choice-title">ტრავმული გამოცდილება, დანაკარგი, გლოვა</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="ფსიქოსომატური ჩივილები">
+              <div class="choice-title">ფსიქოსომატური ჩივილები</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="ცხოვრებისეული გარდამავალი ეტაპები, ადაპტაცია, მიგრაცია">
+              <div class="choice-title">ცხოვრებისეული გარდამავალი ეტაპები, ადაპტაცია, მიგრაცია</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="themes" value="ბავშვთა და მოზარდთა ემოციური/ქცევითი სირთულეები">
+              <div class="choice-title">ბავშვთა და მოზარდთა ემოციური / ქცევითი სირთულეები</div>
+            </label>
+          </div>
+          <div style="margin-top: 0.75rem;">
+            <input type="text" id="themes_other" name="themes_other" class="form-input" placeholder="სხვა დამატებითი თემები (სურვილისამებრ)...">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            კონსულტაციის ფორმატი <span class="required">*</span>
+          </label>
+          <div class="pill-group">
+            <label class="pill-label active">
+              <input type="radio" name="format" value="მხოლოდ ონლაინ">
+              <span>💻 მხოლოდ ონლაინ</span>
+            </label>
+            <label class="pill-label">
+              <input type="radio" name="format" value="მხოლოდ პირისპირ">
+              <span>🏥 მხოლოდ პირისპირ</span>
+            </label>
+            <label class="pill-label">
+              <input type="radio" name="format" value="ორივე (ონლაინ და პირისპირ)" checked>
+              <span>✨ ორივე ფორმატი</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            სამუშაო ენები <span class="required">*</span>
+          </label>
+          <div class="checkbox-grid">
+            <label class="choice-card checked">
+              <input type="checkbox" name="languages" value="ქართული" checked>
+              <div class="choice-title">ქართული</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="languages" value="ინგლისური">
+              <div class="choice-title">ინგლისური (English)</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="languages" value="რუსული">
+              <div class="choice-title">რუსული (Русский)</div>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" name="languages" value="სხვა">
+              <div class="choice-title">სხვა ენა</div>
+            </label>
+          </div>
+          <div id="otherLanguageWrap" style="margin-top: 0.75rem; display: none;">
+            <input type="text" id="languages_other" name="languages_other" class="form-input" placeholder="მიუთითეთ სხვა ენა (მაგ.: გერმანული, ფრანგული)...">
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. პროფესიული პორტრეტი, ფოტო და კრედო -->
+      <div class="form-card">
+        <div class="section-header">
+          <div class="section-number">4</div>
+          <h2 class="section-title">პროფესიული პორტრეტი და კრედო</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="bio">
+            მოკლე პროფესიული ბიოგრაფია (3–5 წინადადება) <span class="required">*</span>
+            <span class="field-hint">ტექსტი, რომელიც განთავსდება თქვენს პროფილზე და გააცნობს მომხმარებელს თქვენს გამოცდილებასა და მიდგომას</span>
+          </label>
+          <textarea id="bio" name="bio" class="form-textarea" style="min-height: 120px;" placeholder="გაგვიზიარეთ თქვენი პროფესიული გზა და ძირითადი აქცენტები პრაქტიკაში..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="credo">
+            თქვენი ცხოვრებისეული ან პროფესიული კრედო (1–2 წინადადება) <span class="required">*</span>
+            <span class="field-hint">ფრაზა, რომელიც ყველაზე ზუსტად გამოხატავს თქვენს ხედვას ადამიანზე, ცვლილებასა და თერაპიულ პროცესზე</span>
+          </label>
+          <textarea id="credo" name="credo" class="form-textarea" style="min-height: 75px;" placeholder="მაგ.: „თითოეულ ადამიანს აქვს საკუთარი რესურსი სირთულეების დასაძლევად, თერაპია კი ამ რესურსის გააქტიურების სივრცეა.“" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="client_message">
+            მოკლე მიმართვა პოტენციური კლიენტისთვის (არასავალდებულო)
+            <span class="field-hint">1 წინადადება იმ ადამიანისთვის, ვინც ახლა ფიქრობს თერაპიის დაწყებაზე</span>
+          </label>
+          <input type="text" id="client_message" name="client_message" class="form-input" placeholder="მაგ.: პირველი ნაბიჯის გადადგმა ყოველთვის ყველაზე რთულია, თუმცა ყველაზე მნიშვნელოვანიც.">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            პორტრეტული ფოტოსურათი
+            <span class="field-hint">ატვირთეთ ხარისხიანი პორტრეტული ფოტო (მსუბუქი ფონით). ფოტო ავტომატურად ოპტიმიზდება.</span>
+          </label>
+          
+          <div class="photo-upload-container" id="photoDropArea">
+            <div class="avatar-preview" id="avatarPreview">
+              <span class="avatar-placeholder-icon" id="avatarPlaceholder">👤</span>
+              <img id="avatarImg" src="" alt="Avatar Preview" style="display: none;">
+            </div>
+            <div class="upload-actions">
+              <h4 id="photoStatusText">ატვირთეთ ფოტო</h4>
+              <p>გადმოათრიეთ ფაილი აქ ან აირჩიეთ მოწყობილობიდან (JPG, PNG, WEBP)</p>
+              <label class="btn-upload">
+                <span>📁 ფაილის არჩევა</span>
+                <input type="file" id="photoInput" accept="image/*" style="display: none;">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="submit-section">
+        <button type="submit" id="submitBtn" class="btn-submit">
+          <span class="btn-text">განაცხადის გაგზავნა</span>
+          <div class="spinner" id="btnSpinner"></div>
+        </button>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.85rem;">
+          მონაცემები კონფიდენციალურად შეინახება MentalMedi-ს შიდა ბაზაში
+        </p>
+      </div>
+
+    </form>
+  </main>
+
+  <!-- Success Modal -->
+  <div class="success-overlay" id="successModal">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <h3>განაცხადი მიღებულია!</h3>
+      <p>
+        დიდი მადლობა კითხვარის შევსებისთვის. თქვენი მონაცემები წარმატებით აიტვირთა MentalMedi-ს ბაზაში. შიდა სელექციისა და გადამოწმების შემდეგ, თქვენი პროფილი გააქტიურდება საიტის სპეციალისტების სიაში.
+      </p>
+      <a href="index.html" class="btn-return">მთავარ გვერდზე გადასვლა</a>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // Client-side Logic & Handlers
+    // ==========================================
+
+    const form = document.getElementById('specialistForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const successModal = document.getElementById('successModal');
+
+    // Radio Pills handling
+    const pillLabels = document.querySelectorAll('.pill-label');
+    pillLabels.forEach(label => {
+      label.addEventListener('click', () => {
+        pillLabels.forEach(l => l.classList.remove('active'));
+        label.classList.add('active');
+        const radio = label.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+      });
+    });
+
+    // Checkbox cards highlight toggle
+    const choiceCards = document.querySelectorAll('.choice-card');
+    choiceCards.forEach(card => {
+      const checkbox = card.querySelector('input[type="checkbox"]');
+      if (!checkbox) return;
+      
+      const updateClass = () => {
+        if (checkbox.checked) card.classList.add('checked');
+        else card.classList.remove('checked');
+      };
+
+      checkbox.addEventListener('change', () => {
+        updateClass();
+        // Toggle other languages wrap
+        if (checkbox.name === 'languages' && checkbox.value === 'სხვა') {
+          const wrap = document.getElementById('otherLanguageWrap');
+          if (wrap) wrap.style.display = checkbox.checked ? 'block' : 'none';
+        }
+      });
+      updateClass();
+    });
+
+    // Photo Upload & Canvas Downsampling (~150KB)
+    let photoBase64 = null;
+    const photoInput = document.getElementById('photoInput');
+    const photoDropArea = document.getElementById('photoDropArea');
+    const avatarImg = document.getElementById('avatarImg');
+    const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+    const photoStatusText = document.getElementById('photoStatusText');
+
+    function processImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        alert('გთხოვთ აირჩიოთ სურათის ფაილი (JPG, PNG ან WEBP)');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Downsample via canvas for fast upload
+          const maxDim = 800;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          photoBase64 = canvas.toDataURL('image/jpeg', 0.85);
+
+          // Update Preview
+          avatarImg.src = photoBase64;
+          avatarImg.style.display = 'block';
+          avatarPlaceholder.style.display = 'none';
+          photoStatusText.textContent = 'ფოტო ატვირთულია ✓ (' + Math.round(photoBase64.length / 1024) + ' KB)';
+          photoStatusText.style.color = 'var(--primary)';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        processImageFile(e.target.files[0]);
+      }
+    });
+
+    photoDropArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      photoDropArea.classList.add('dragover');
+    });
+
+    photoDropArea.addEventListener('dragleave', () => {
+      photoDropArea.classList.remove('dragover');
+    });
+
+    photoDropArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      photoDropArea.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Form Submission
+    const WEBHOOK_URL = 'https://meticulous-oyster.pikapod.net/webhook/mentalmedi-specialist-apply';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Basic validation
+      const fullName = document.getElementById('full_name').value.trim();
+      const title = document.getElementById('title').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const education = document.getElementById('education').value.trim();
+      const experienceYears = document.getElementById('experience_years').value.trim();
+      const bio = document.getElementById('bio').value.trim();
+      const credo = document.getElementById('credo').value.trim();
+
+      if (!fullName || !title || !phone || !email || !education || !experienceYears || !bio || !credo) {
+        alert('გთხოვთ შეავსოთ ყველა სავალდებულო ველი (*)');
+        return;
+      }
+
+      // Collect Checkboxes
+      const pptStatusArr = Array.from(document.querySelectorAll('input[name="ppt_status"]:checked')).map(el => el.value);
+      if (pptStatusArr.length === 0) {
+        alert('გთხოვთ მონიშნოთ თქვენი PPT სპეციალიზაციის სტატუსი');
+        return;
+      }
+
+      const targetGroupsArr = Array.from(document.querySelectorAll('input[name="target_groups"]:checked')).map(el => el.value);
+      const themesArr = Array.from(document.querySelectorAll('input[name="themes"]:checked')).map(el => el.value);
+      const themesOther = document.getElementById('themes_other').value.trim();
+      if (themesOther) themesArr.push(themesOther);
+
+      const languagesArr = Array.from(document.querySelectorAll('input[name="languages"]:checked')).map(el => el.value);
+      const languagesOther = document.getElementById('languages_other').value.trim();
+      if (languagesOther) languagesArr.push(languagesOther);
+
+      const formatRadio = document.querySelector('input[name="format"]:checked');
+      const formatVal = formatRadio ? formatRadio.value : 'ორივე (ონლაინ და პირისპირ)';
+
+      const payload = {
+        full_name: fullName,
+        title: title,
+        phone: phone,
+        email: email,
+        education: education,
+        ppt_status: pptStatusArr.join(', '),
+        additional_methods: document.getElementById('additional_methods').value.trim(),
+        associations: document.getElementById('associations').value.trim(),
+        experience_years: experienceYears,
+        target_groups: targetGroupsArr.join(', '),
+        themes: themesArr.join(', '),
+        format: formatVal,
+        languages: languagesArr.join(', '),
+        bio: bio,
+        credo: credo,
+        client_message: document.getElementById('client_message').value.trim(),
+        photo_url: photoBase64,
+        submitted_at: new Date().toISOString()
+      };
+
+      // Button Loading
+      submitBtn.disabled = true;
+      submitBtn.querySelector('.btn-text').textContent = 'იგზავნება...';
+      btnSpinner.style.display = 'block';
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          // Save local backup copy
+          try {
+            localStorage.setItem('mentalmedi_specialist_submission', JSON.stringify({
+              id: data.id,
+              full_name: fullName,
+              timestamp: new Date().toISOString()
+            }));
+          } catch(err) {}
+
+          // Show Success Modal
+          successModal.style.display = 'flex';
+        } else {
+          throw new Error(data.message || 'დაფიქსირდა შეცდომა');
+        }
+      } catch (err) {
+        console.error('Submission error:', err);
+        alert('სამწუხაროდ მონაცემების გაგზავნა ვერ მოხერხდა. გთხოვთ სცადოთ ხელახლა ან შეგვატყობინოთ: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.querySelector('.btn-text').textContent = 'განაცხადის გაგზავნა';
+        btnSpinner.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
