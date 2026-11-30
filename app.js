@@ -1015,6 +1015,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setWizardStep(4);
       showToast("ვიზიტი წარმატებით დაიჯავშნა!");
+
+      // Send booking event to MentalMedi Telegram Group
+      fetch('https://meticulous-oyster.pikapod.net/webhook/mentalmedi-website-events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'booking',
+          fullName: fullName,
+          phone: phone,
+          service: service,
+          specialist: specialist,
+          format: format,
+          date: date,
+          time: time
+        })
+      }).catch(err => console.warn('Booking event log error:', err));
     });
   }
 
@@ -1075,6 +1091,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       showToast("გმადლობთ! შეტყობინება მიღებულია. დაგიკავშირდებით 15 წუთში.");
+
+      // Send contact request to MentalMedi Telegram Group
+      fetch('https://meticulous-oyster.pikapod.net/webhook/mentalmedi-website-events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'contact',
+          name: name,
+          phone: phone
+        })
+      }).catch(err => console.warn('Contact event log error:', err));
+
       contactForm.reset();
     });
   }
