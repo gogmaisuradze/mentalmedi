@@ -734,11 +734,11 @@
     <div class="auth-card">
       <div style="font-size: 2.8rem; margin-bottom: 0.75rem;">🔒</div>
       <h2>MentalMedi Admin</h2>
-      <p>სპეციალისტების ბაზაზე წვდომისთვის შეიყვანეთ ადმინ PIN კოდი</p>
-      <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="6" autofocus>
+      <p>სპეციალისტების ბაზაზე წვდომისთვის შეიყვანეთ ადმინ-გასაღები</p>
+      <input type="password" id="pinInput" class="pin-input" placeholder="ადმინ-გასაღები" maxlength="128" autocomplete="current-password" autofocus>
       <button type="button" id="pinSubmitBtn" class="btn-auth">შესვლა</button>
       <div id="pinError" style="color: #E53E3E; font-size: 0.82rem; margin-top: 0.75rem; display: none;">
-        არასწორი PIN კოდი. სცადეთ ხელახლა.
+        არასწორი ადმინ-გასაღები. სცადეთ ხელახლა.
       </div>
     </div>
   </div>
@@ -768,6 +768,10 @@
         <button id="exportCodeBtn" class="btn-action-sm btn-action-primary">
           <span>📋</span>
           <span>საიტზე გამოქვეყნების კოდი</span>
+        </button>
+        <button id="logoutBtn" class="btn-action-sm" title="გასვლა">
+          <span>🚪</span>
+          <span>გასვლა</span>
         </button>
       </div>
     </div>
@@ -885,37 +889,85 @@
 
   <script>
     // ==========================================
-    // Admin Security Gate (PIN: 2026)
+    // HTML Escaping & Safe URL Helpers (XSS guard)
     // ==========================================
-    const ADMIN_PIN = '2026';
+    function escHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safePhotoUrl(url) {
+      const s = String(url ?? '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s) || /^[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(s)) {
+        return escHtml(s);
+      }
+      return '';
+    }
+
+    // ==========================================
+    // Admin Security Gate (Server-validated x-admin-secret)
+    // ==========================================
+    const SECRET_STORAGE_KEY = 'mentalmedi_admin_secret';
     const authGate = document.getElementById('authGate');
     const pinInput = document.getElementById('pinInput');
     const pinSubmitBtn = document.getElementById('pinSubmitBtn');
     const pinError = document.getElementById('pinError');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function getAdminSecret() {
+      return (sessionStorage.getItem(SECRET_STORAGE_KEY) || '').trim();
+    }
+
+    function adminHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      const sec = getAdminSecret();
+      if (sec) h['x-admin-secret'] = sec;
+      return h;
+    }
+
+    function requireLogin(showError) {
+      sessionStorage.removeItem(SECRET_STORAGE_KEY);
+      sessionStorage.removeItem('mentalmedi_admin_auth');
+      authGate.style.display = 'flex';
+      pinError.style.display = showError ? 'block' : 'none';
+      pinInput.value = '';
+      pinInput.focus();
+    }
 
     function checkAuth() {
-      if (sessionStorage.getItem('mentalmedi_admin_auth') === 'true') {
-        authGate.style.display = 'none';
-        loadSpecialists();
+      if (getAdminSecret()) {
+        loadSpecialists(false);
       } else {
-        authGate.style.display = 'flex';
+        requireLogin(false);
       }
     }
 
     pinSubmitBtn.addEventListener('click', () => {
-      if (pinInput.value.trim() === ADMIN_PIN) {
-        sessionStorage.setItem('mentalmedi_admin_auth', 'true');
-        authGate.style.display = 'none';
-        loadSpecialists();
-      } else {
+      const val = pinInput.value.trim();
+      if (!val) {
         pinError.style.display = 'block';
-        pinInput.value = '';
+        return;
       }
+      pinError.style.display = 'none';
+      sessionStorage.setItem(SECRET_STORAGE_KEY, val);
+      loadSpecialists(true);
     });
 
     pinInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') pinSubmitBtn.click();
     });
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        allSpecialists = [];
+        requireLogin(false);
+      });
+    }
 
     // ==========================================
     // Data Loading & State Management
@@ -928,7 +980,7 @@
     let currentFilter = 'all';
     let searchQuery = '';
 
-    async function loadSpecialists() {
+    async function loadSpecialists(fromLogin = false) {
       const grid = document.getElementById('specialistsGrid');
       grid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
@@ -940,12 +992,21 @@
       try {
         const res = await fetch(LIST_WEBHOOK_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: adminHeaders(),
           body: JSON.stringify({})
         });
 
+        if (res.status === 401 || res.status === 403) {
+          requireLogin(true);
+          return;
+        }
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+
         const data = await res.json();
         if (data.success && Array.isArray(data.specialists)) {
+          authGate.style.display = 'none';
           allSpecialists = data.specialists;
           updateKPIs();
           renderCards();
@@ -954,9 +1015,13 @@
         }
       } catch (err) {
         console.error('Fetch error:', err);
+        if (fromLogin) {
+          requireLogin(true);
+          return;
+        }
         grid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #E53E3E;">
-            ⚠️ შეცდომა მონაცემების ჩატვირთვისას: ${err.message}
+            ⚠️ შეცდომა მონაცემების ჩატვირთვისას: ${escHtml(err.message)}
             <div style="margin-top: 1rem;">
               <button onclick="loadSpecialists()" class="btn-action-sm">ხელახლა ცდა</button>
             </div>
@@ -1020,19 +1085,21 @@
         const statusClass = spec.status || 'pending';
 
         // Avatar
-        const avatarHtml = raw.photo_url 
-          ? `<img src="${raw.photo_url}" alt="${spec.full_name}">`
-          : `<span>${(spec.full_name || 'M')[0]}</span>`;
+        const photoSrc = safePhotoUrl(raw.photo_url);
+        const avatarHtml = photoSrc
+          ? `<img src="${photoSrc}" alt="${escHtml(spec.full_name)}">`
+          : `<span>${escHtml((spec.full_name || 'M')[0])}</span>`;
+        const safeId = Number(spec.id) || 0;
 
         return `
-          <div class="spec-admin-card" data-id="${spec.id}">
+          <div class="spec-admin-card" data-id="${safeId}">
             <div>
               <div class="spec-card-top">
                 <div class="spec-avatar">${avatarHtml}</div>
                 <div class="spec-info">
-                  <div class="spec-name">${spec.full_name}</div>
-                  <div class="spec-title-tag">${spec.title}</div>
-                  <span class="spec-status-pill ${statusClass}">
+                  <div class="spec-name">${escHtml(spec.full_name)}</div>
+                  <div class="spec-title-tag">${escHtml(spec.title)}</div>
+                  <span class="spec-status-pill ${escHtml(statusClass)}">
                     <span>${spec.status === 'approved' ? '✓' : (spec.status === 'rejected' ? '✕' : '⏳')}</span>
                     <span>${statusLabel}</span>
                   </span>
@@ -1042,25 +1109,25 @@
               <div class="spec-meta-list">
                 <div class="spec-meta-item">
                   <span class="spec-meta-icon">🎓</span>
-                  <span><strong>PPT:</strong> ${spec.ppt_status || 'არ არის მითითებული'}</span>
+                  <span><strong>PPT:</strong> ${escHtml(spec.ppt_status || 'არ არის მითითებული')}</span>
                 </div>
                 <div class="spec-meta-item">
                   <span class="spec-meta-icon">⏱</span>
-                  <span><strong>გამოცდილება:</strong> ${spec.experience_years} წელი</span>
+                  <span><strong>გამოცდილება:</strong> ${escHtml(spec.experience_years)} წელი</span>
                 </div>
                 <div class="spec-meta-item">
                   <span class="spec-meta-icon">🌐</span>
-                  <span><strong>ენები:</strong> ${spec.languages || 'ქართული'}</span>
+                  <span><strong>ენები:</strong> ${escHtml(spec.languages || 'ქართული')}</span>
                 </div>
                 <div class="spec-meta-item">
                   <span class="spec-meta-icon">📍</span>
-                  <span><strong>ფორმატი:</strong> ${spec.format || 'ორივე'}</span>
+                  <span><strong>ფორმატი:</strong> ${escHtml(spec.format || 'ორივე')}</span>
                 </div>
               </div>
 
               <div class="spec-contacts">
-                <a href="tel:${spec.phone}">📞 ${spec.phone}</a>
-                <a href="mailto:${spec.email}">✉️ ${spec.email}</a>
+                <a href="tel:${escHtml(spec.phone)}">📞 ${escHtml(spec.phone)}</a>
+                <a href="mailto:${escHtml(spec.email)}">✉️ ${escHtml(spec.email)}</a>
               </div>
             </div>
 
@@ -1096,9 +1163,13 @@
       try {
         const res = await fetch(STATUS_WEBHOOK_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: adminHeaders(),
           body: JSON.stringify({ id: id, status: newStatus })
         });
+        if (res.status === 401 || res.status === 403) {
+          requireLogin(true);
+          return;
+        }
 
         const data = await res.json();
         if (data.success) {
@@ -1122,9 +1193,13 @@
       try {
         const res = await fetch(DELETE_WEBHOOK_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: adminHeaders(),
           body: JSON.stringify({ id: id })
         });
+        if (res.status === 401 || res.status === 403) {
+          requireLogin(true);
+          return;
+        }
 
         const data = await res.json();
         if (data.success) {
@@ -1156,16 +1231,17 @@
 
       modalName.textContent = spec.full_name + ' • ' + spec.title;
 
+      const modalPhoto = safePhotoUrl(raw.photo_url);
       modalDetailsBody.innerHTML = `
         <div style="display: flex; gap: 1.5rem; align-items: center; background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-lg);">
           <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; background: #FFF; border: 2px solid var(--border-color); flex-shrink: 0;">
-            ${raw.photo_url ? `<img src="${raw.photo_url}" style="width:100%; height:100%; object-fit:cover;">` : `<div style="font-size:2.5rem; text-align:center; line-height:80px;">👤</div>`}
+            ${modalPhoto ? `<img src="${modalPhoto}" style="width:100%; height:100%; object-fit:cover;">` : `<div style="font-size:2.5rem; text-align:center; line-height:80px;">👤</div>`}
           </div>
           <div>
-            <h4 style="font-size: 1.2rem; color: var(--primary); font-weight: 800;">${spec.full_name}</h4>
-            <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.4rem;">${spec.title}</div>
+            <h4 style="font-size: 1.2rem; color: var(--primary); font-weight: 800;">${escHtml(spec.full_name)}</h4>
+            <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.4rem;">${escHtml(spec.title)}</div>
             <div style="font-size: 0.82rem; color: var(--text-muted);">
-              📞 <a href="tel:${spec.phone}">${spec.phone}</a> • ✉️ <a href="mailto:${spec.email}">${spec.email}</a>
+              📞 <a href="tel:${escHtml(spec.phone)}">${escHtml(spec.phone)}</a> • ✉️ <a href="mailto:${escHtml(spec.email)}">${escHtml(spec.email)}</a>
             </div>
           </div>
         </div>
@@ -1174,23 +1250,23 @@
           <div class="detail-section-title">განათლება & კვალიფიკაცია</div>
           <div class="detail-row">
             <div class="detail-label">საბაზისო განათლება:</div>
-            <div class="detail-val">${raw.education || 'არ არის მითითებული'}</div>
+            <div class="detail-val">${escHtml(raw.education || 'არ არის მითითებული')}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">PPT სპეციალიზაცია:</div>
-            <div class="detail-val">${spec.ppt_status || 'არ არის მითითებული'}</div>
+            <div class="detail-val">${escHtml(spec.ppt_status || 'არ არის მითითებული')}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">დამატებითი მეთოდები / სერტიფიკატები:</div>
-            <div class="detail-val">${raw.additional_methods || '—'}</div>
+            <div class="detail-val">${escHtml(raw.additional_methods || '—')}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">ასოციაციების წევრობა:</div>
-            <div class="detail-val">${raw.associations || '—'}</div>
+            <div class="detail-val">${escHtml(raw.associations || '—')}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">პრაქტიკული გამოცდილება:</div>
-            <div class="detail-val">${spec.experience_years} წელი</div>
+            <div class="detail-val">${escHtml(spec.experience_years)} წელი</div>
           </div>
         </div>
 
@@ -1198,15 +1274,15 @@
           <div class="detail-section-title">სამუშაო მიმართულებები & ფორმატი</div>
           <div class="detail-row">
             <div class="detail-label">ასაკობრივი და სამიზნე ჯგუფები:</div>
-            <div class="detail-val">${raw.target_groups || '—'}</div>
+            <div class="detail-val">${escHtml(raw.target_groups || '—')}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">ძირითადი თემატიკა:</div>
-            <div class="detail-val">${raw.themes || '—'}</div>
+            <div class="detail-val">${escHtml(raw.themes || '—')}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">კონსულტაციის ფორმატი & ენები:</div>
-            <div class="detail-val">${spec.format} • 🌐 ${spec.languages}</div>
+            <div class="detail-val">${escHtml(spec.format)} • 🌐 ${escHtml(spec.languages)}</div>
           </div>
         </div>
 
@@ -1214,16 +1290,16 @@
           <div class="detail-section-title">პორტრეტი, კრედო & მიმართვა</div>
           <div class="detail-row">
             <div class="detail-label">მოკლე ბიოგრაფია:</div>
-            <div class="detail-val" style="line-height: 1.6;">${raw.bio || '—'}</div>
+            <div class="detail-val" style="line-height: 1.6;">${escHtml(raw.bio || '—')}</div>
           </div>
           <div class="detail-row">
             <div class="detail-label">ცხოვრებისეული ან პროფესიული კრედო:</div>
-            <div class="detail-val" style="font-style: italic; color: var(--secondary);">„${raw.credo || '—'}“</div>
+            <div class="detail-val" style="font-style: italic; color: var(--secondary);">„${escHtml(raw.credo || '—')}“</div>
           </div>
           ${raw.client_message ? `
             <div class="detail-row">
               <div class="detail-label">მიმართვა პოტენციური კლიენტისთვის:</div>
-              <div class="detail-val">„${raw.client_message}“</div>
+              <div class="detail-val">„${escHtml(raw.client_message)}“</div>
             </div>
           ` : ''}
         </div>
